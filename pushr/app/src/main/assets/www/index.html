@@ -4,13 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0f100d">
-<title>Pushr – push-up counter that uses your camera</title>
-<meta name="description" content="Prop your phone on the floor. Pushr counts each push-up by tracking your face with the front camera.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&display=swap" rel="stylesheet">
-<script>if(/PushrApp/.test(navigator.userAgent))document.documentElement.classList.add("inapp")</script>
+<title>Pushr</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self' blob:; connect-src 'self' data: blob:; object-src 'none'; base-uri 'none'">
 <style>
+@font-face{font-family:"Bricolage Grotesque";src:url(vendor/font/bricolage-grotesque-latin-wght-normal.woff2) format("woff2");font-weight:200 800;font-display:swap}
 :root{
   --bg:#0f100d;--surface:#181913;--line:#2a2b24;--ink:#f1f0e8;--sub:#a3a395;--mute:#4a4b41;
   --acc:#c8f43a;--acc-ink:#12140a;--warn:#ff6b57;--stage:#ecebe2;
@@ -26,8 +23,6 @@ svg{display:block}
 header{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 16px) 20px 8px}
 .logo{display:flex;align-items:center;gap:8px;font-size:24px;font-weight:700;letter-spacing:-.02em}
 .logo svg{width:28px;height:28px}
-.dl{display:inline-flex;align-items:center;gap:8px;color:var(--sub);font-size:14px;font-weight:500;text-decoration:none;padding:8px 0}
-.dl:hover{color:var(--ink)}
 main{flex:1;padding:8px 20px 104px}
 .view{display:none}.view.on{display:block}
 .sub{color:var(--sub);font-size:14px}
@@ -72,11 +67,7 @@ h2{font-size:16px;font-weight:600;margin:32px 0 12px}
 .day>.hd{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:8px}
 .day>.hd b{font-size:16px;font-weight:600}
 .day>.hd span{font-size:20px;font-weight:700}
-.apk{margin-top:32px;border:1px solid var(--line);border-radius:var(--r-l);padding:16px;display:flex;gap:16px;align-items:center;justify-content:space-between}
-.apk p{margin:4px 0 0;color:var(--sub);font-size:14px;line-height:1.4}
-.apk a{color:var(--acc);font-weight:600;text-decoration:none;display:inline-flex;gap:8px;align-items:center;white-space:nowrap;font-size:15px}
 .note{color:var(--sub);font-size:13px;margin-top:16px;line-height:1.5}
-.foot{color:var(--sub);font-size:13px;margin-top:8px}
 .link{color:var(--acc);font-weight:600;font-size:15px;display:inline-flex;gap:8px;align-items:center;padding:8px 0}
 
 /* stats */
@@ -114,22 +105,19 @@ dialog p{margin:0 0 16px;color:var(--sub);font-size:14px}
 #counter.on~#toast{bottom:auto;top:calc(env(safe-area-inset-top) + 68px)}
 
 
-.inapp .apk,.inapp .dl,.inapp #exportBtn{display:none}
-/* apk download sheet */
-#dlDlg{text-align:left}
-.dlring{width:96px;height:96px;position:relative;margin:0 0 16px}
-.dlring>svg{width:100%;height:100%;transform:rotate(-90deg)}
-.dlring circle{fill:none;stroke-width:8}
-.dlring .t{stroke:var(--line)}
-.dlring .p{stroke:var(--acc);stroke-dasharray:100;stroke-dashoffset:100}
-#dlDlg.go .dlring .p{animation:fillup 1.6s cubic-bezier(.4,0,.2,1) forwards}
-@keyframes fillup{to{stroke-dashoffset:0}}
-.dlring .ck{position:absolute;inset:0;display:grid;place-items:center;color:var(--acc);opacity:0;transition:opacity .2s}
-.dlring .ck .ico{width:36px;height:36px;stroke-width:2.5}
-#dlDlg.done .dlring .ck{opacity:1}
-#dlDlg ol{margin:0 0 8px;padding:0 0 0 20px;color:var(--sub);font-size:14px;line-height:1.6}
-#dlDlg ol b{color:var(--ink);font-weight:600}
-#dlDlg .again{display:block;margin-top:16px;color:var(--sub);font-size:13px;text-decoration:underline;text-underline-offset:3px}
+/* settings, confirm, first run */
+header .ib{margin-right:-12px;color:var(--sub)}
+dialog{max-height:88dvh;overflow-y:auto}
+.set{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:56px;border-bottom:1px solid var(--line);width:100%;text-align:left;font-size:15px}
+.set select{height:40px;border-radius:var(--r-s);border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:0 8px}
+.set .val{color:var(--sub);font-size:14px}
+.set.danger{color:var(--warn)}
+dialog ol{margin:0 0 16px;padding-left:20px;color:var(--ink);font-size:15px;line-height:1.5}
+dialog li{margin-bottom:8px}
+.dlg-actions .danger{background:var(--warn);color:var(--acc-ink);border-color:var(--warn)}
+.del{width:48px;height:48px;margin:-12px -14px -12px 0;display:grid;place-items:center;color:var(--sub);border-radius:var(--r-s)}
+.del .ico{width:16px;height:16px}
+.row .end{display:flex;align-items:center;gap:12px}
 
 /* countdown */
 #cd{position:fixed;inset:0;z-index:40;background:var(--bg);display:none;place-items:center}
@@ -182,7 +170,7 @@ dialog p{margin:0 0 16px;color:var(--sub);font-size:14px}
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
-    <symbol id="i-dl" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></symbol>
     <symbol id="i-today" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2.5"/></symbol>
     <symbol id="i-stats" viewBox="0 0 24 24"><path d="M5 20V12M12 20V5M19 20v-5"/></symbol>
     <symbol id="i-hist" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></symbol>
@@ -208,7 +196,7 @@ dialog p{margin:0 0 16px;color:var(--sub);font-size:14px}
       <svg viewBox="0 0 28 28" fill="none" aria-hidden="true"><path d="M5.2 21A11 11 0 1 1 22.8 21" stroke="#c8f43a" stroke-width="3.5"/><path d="M9 20h10" stroke="#f1f0e8" stroke-width="3.5"/></svg>
       Pushr
     </div>
-    <a class="dl" href="Pushr.apk" download="Pushr.apk" data-apk><svg class="ico"><use href="#i-dl"/></svg>Android app</a>
+    <button class="ib" id="setBtn" aria-label="Settings"><svg class="ico"><use href="#i-gear"/></svg></button>
   </header>
 
   <main>
@@ -231,11 +219,6 @@ dialog p{margin:0 0 16px;color:var(--sub);font-size:14px}
       <h2>Today's sets</h2>
       <div class="list" id="todayList"></div>
 
-      <div class="apk">
-        <div><b>Android app</b><p>Sends a summary at 12:00 PM and keeps working in the background.</p></div>
-        <a href="Pushr.apk" download="Pushr.apk" data-apk><svg class="ico"><use href="#i-dl"/></svg>Download</a>
-      </div>
-      <div class="foot" id="foot"></div>
     </section>
 
     <section class="view" id="v-stats">
@@ -306,16 +289,42 @@ dialog p{margin:0 0 16px;color:var(--sub);font-size:14px}
   <button class="finish" id="stop">Finish <span id="total" style="opacity:.7;font-weight:500"></span></button>
 </div>
 
-<dialog id="dlDlg">
-  <div class="dlring">
-    <svg viewBox="0 0 100 100"><circle class="t" cx="50" cy="50" r="44"/><circle class="p" cx="50" cy="50" r="44" pathLength="100"/></svg>
-    <div class="ck"><svg class="ico"><use href="#i-check"/></svg></div>
-  </div>
-  <h3 id="dlTitle">Starting download</h3>
-  <p id="dlSub">Pushr for Android · about 46 MB</p>
-  <ol><li>Open <b>Pushr.apk</b> from your notifications or Downloads.</li><li>If Android asks, allow installs from your browser.</li><li>Tap <b>Install</b>.</li></ol>
-  <div class="dlg-actions"><button class="ok" id="dlDone">Done</button></div>
-  <a class="again" href="#" id="dlAgain">Download didn't start? Try the backup link</a>
+<dialog id="setDlg" aria-labelledby="setH">
+  <h3 id="setH">Settings</h3>
+  <label class="set" id="remRow"><span>Daily reminder</span>
+    <select id="remSel"><option value="-1">Off</option><option value="8">8:00 AM</option><option value="12">12:00 PM</option><option value="18">6:00 PM</option><option value="20">8:00 PM</option></select></label>
+  <button class="set" id="setSound"><span>Rep sound</span><span class="val" id="setSoundV">On</span></button>
+  <button class="set" id="setHow"><span>How counting works</span></button>
+  <button class="set" id="setPrivacy"><span>Privacy</span></button>
+  <button class="set danger" id="setWipe"><span>Delete all history</span></button>
+  <div class="note" id="ver"></div>
+  <div class="dlg-actions"><button class="ok" id="setDone">Done</button></div>
+</dialog>
+
+<dialog id="introDlg" aria-labelledby="introH">
+  <h3 id="introH">How Pushr counts</h3>
+  <p>Three steps, then you're training.</p>
+  <ol>
+    <li>Put your phone flat on the floor, screen up, just below your face.</li>
+    <li>Allow the camera. It watches how big your face appears to count each rep.</li>
+    <li>Do push-ups. You'll hear a beep for every one.</li>
+  </ol>
+  <p>Camera images are processed on this phone. Nothing is recorded or sent anywhere.</p>
+  <div class="dlg-actions"><button id="introCancel">Not now</button><button class="ok" id="introOk">Continue</button></div>
+</dialog>
+
+<dialog id="privDlg" aria-labelledby="privH">
+  <h3 id="privH">Privacy</h3>
+  <p>Pushr has no account, no ads and no analytics, and it does not request internet access.</p>
+  <p>The front camera is used only during a workout, to measure how large your face appears. Frames are processed on this phone and are never saved or sent.</p>
+  <p>Workout history and settings are stored on this phone. Android may include them in your device backup. Delete them any time in Settings.</p>
+  <div class="dlg-actions"><button class="ok" id="privDone">Done</button></div>
+</dialog>
+
+<dialog id="askDlg" aria-labelledby="askH">
+  <h3 id="askH"></h3>
+  <p id="askP"></p>
+  <div class="dlg-actions"><button id="askNo">Cancel</button><button class="danger" id="askYes">Delete</button></div>
 </dialog>
 
 <div id="toast" role="status"></div>
@@ -325,6 +334,7 @@ const SPRITE='data:image/webp;base64,UklGRsZvAwBXRUJQVlA4WAoAAAAQAAAA3x8A3QAAQUx
 const FRAMES=17;
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const KEY='pushr_sessions';
+const bridge=window.PushrBridge||null;
 const load=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}};
 const save=a=>{try{localStorage.setItem(KEY,JSON.stringify(a))}catch(e){}};
 const pad=n=>String(n).padStart(2,'0');
@@ -406,9 +416,9 @@ function renderToday(opt){
   const total=list.reduce((a,x)=>a+x.c,0);
   const [cur,best]=streaks(s), d=daily(s);
   $('#date').textContent=new Date().toLocaleDateString([], {weekday:'long',day:'numeric',month:'long'});
-  try{if(window.PushrBridge)PushrBridge.saveToday(total)}catch(e){}
+  if(bridge)bridge.saveToday(total);
   $('#goalN').textContent=goal;
-  $('#streakT').textContent=cur?cur+(cur===1?'-day streak':'-day streak'):'No streak yet';
+  $('#streakT').textContent=cur?cur+'-day streak':'No streak yet';
   $('#streakS').textContent=cur?'Best '+best+(best===1?' day':' days'):'Finish a set today to start one.';
   // week strip
   let w='';
@@ -481,9 +491,20 @@ function renderHistory(){
   $('#hist').innerHTML=days.length?days.map(k=>{
     const l=by[k].sort((a,b)=>a.s-b.s),tot=l.reduce((a,x)=>a+x.c,0);
     return `<div class="day"><div class="hd"><b>${fmtD(k)}</b><span>${tot} <small class="sub" style="font-weight:400;font-size:14px">push-ups</small></span></div><div class="list">`+
-      l.map(x=>`<div class="row"><span class="sub">${fmtT(x.s)} – ${fmtT(x.e)}</span><b>${x.c}</b></div>`).join('')+'</div></div>'
+      l.map(x=>`<div class="row"><span class="sub">${fmtT(x.s)} – ${fmtT(x.e)}</span><span class="end"><b>${x.c}</b><button class="del" data-s="${x.s}" aria-label="Delete workout at ${fmtT(x.s)}">${ico('i-x')}</button></span></div>`).join('')+'</div></div>'
   }).join(''):'<div class="empty">Nothing here yet. Your finished workouts show up on this page.</div>';
+  $('#exportBtn').style.display=days.length?'':'none';
 }
+function ask(title,text,onYes){
+  $('#askH').textContent=title;$('#askP').textContent=text;
+  $('#askYes').onclick=()=>{$('#askDlg').close();onYes()};
+  $('#askDlg').showModal();
+}
+$('#askNo').onclick=()=>$('#askDlg').close();
+$('#hist').addEventListener('click',e=>{
+  const b=e.target.closest('.del');if(!b)return;
+  ask('Delete workout?','This removes it from your history and totals.',()=>{save(load().filter(x=>x.s!==+b.dataset.s));renderHistory();toast('Workout deleted')});
+});
 function show(t){
   $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+t));
   $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
@@ -495,6 +516,7 @@ $$('#seg button').forEach(b=>b.onclick=()=>{range=+b.dataset.r;$$('#seg button')
 window.addEventListener('resize',()=>{if($('#v-stats').classList.contains('on'))renderStats()});
 $('#exportBtn').onclick=()=>{
   const rows=['date,start,end,push_ups,sets'].concat(load().sort((a,b)=>a.s-b.s).map(x=>[key(x.s),new Date(x.s).toISOString(),new Date(x.e).toISOString(),x.c,'"'+(x.sets||[]).join(' ')+'"'].join(',')));
+  if(bridge){bridge.exportCsv(rows.join('\n'));return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.join('\n')],{type:'text/csv'}));a.download='pushr-history.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
 };
 
@@ -536,10 +558,10 @@ function setChar(p){const i=Math.round(clamp(p,0,1)*(FRAMES-1));if(i!==charFrame
 setChar(0);
 async function getDetector(){
   if(detector)return detector;
-  const v=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/vision_bundle.mjs');
-  const fs=await v.FilesetResolver.forVisionTasks('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm');
+  const v=await import('./vendor/vision_bundle.mjs');
+  const fs=await v.FilesetResolver.forVisionTasks(new URL('vendor/wasm',location.href).href);
   detector=await v.FaceDetector.createFromOptions(fs,{
-    baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite'},
+    baseOptions:{modelAssetPath:'vendor/blaze_face_short_range.tflite'},
     runningMode:'VIDEO',minDetectionConfidence:.5});
   return detector;
 }
@@ -549,9 +571,10 @@ function beep(f=880,ms=80){
     o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+ms/1000)}catch(e){}}
   if(navigator.vibrate)navigator.vibrate(30);
 }
-function syncSound(){$('#sndUse').setAttribute('href',soundOn?'#i-snd':'#i-mute')}
+function syncSound(){$('#sndUse').setAttribute('href',soundOn?'#i-snd':'#i-mute');$('#setSoundV').textContent=soundOn?'On':'Off'}
 syncSound();
-$('#sndBtn').onclick=()=>{soundOn=!soundOn;setPref('pushr_sound',soundOn?'1':'0');syncSound();toast(soundOn?'Sound on':'Sound off')};
+function toggleSound(){soundOn=!soundOn;setPref('pushr_sound',soundOn?'1':'0');syncSound()}
+$('#sndBtn').onclick=()=>{toggleSound();toast(soundOn?'Sound on':'Sound off')};
 function setNum(){
   $('#num').textContent=setCnt;$('#total').textContent=total?'· '+total:'';$('#setLbl').textContent='Set '+setNo+' · '+total+' total';
 }
@@ -559,7 +582,8 @@ function fmtClock(ms){return pad(Math.floor(ms/60000))+':'+pad(Math.floor(ms/100
 function setStatus(ok,txt){$('#status').classList.toggle('ok',ok);$('#statusT').textContent=txt;$('#dot').classList.toggle('ok',ok)}
 
 /* countdown: ring drains once per number, dead centre of the screen */
-async function countdown(prep){
+let cdRun=0,starting=false;
+async function countdown(prep,run){
   const cd=$('#cd'),num=$('#cdNum'),p=$('#cdP'),sub=$('#cdSub');
   cd.classList.add('on');num.className='cdnum';sub.textContent='Get in position';
   const put=t=>{num.innerHTML='<span class="in">'+t+'</span>'};
@@ -567,44 +591,62 @@ async function countdown(prep){
     put(n);beep(660,90);
     p.classList.remove('run');void p.getBoundingClientRect();p.classList.add('run');
     await new Promise(r=>setTimeout(r,1000));
+    if(run!==cdRun)return;
   }
   p.classList.remove('run');p.style.strokeDashoffset=0;
   num.classList.add('go');put('Go');beep(1320,160);
   await new Promise(r=>setTimeout(r,520));
+  if(run!==cdRun)return;
   let ready=false;prep.then(()=>ready=true,()=>ready=true);
   if(!ready){num.className='cdnum wait';put('Loading camera');sub.textContent='';await prep.catch(()=>{})}
+  if(run!==cdRun)return;
   cd.classList.remove('on');p.style.strokeDashoffset='';
 }
+function stopStream(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+function cancelStart(){
+  cdRun++;starting=false;stopStream();
+  $('#cd').classList.remove('on');$('#cdP').classList.remove('run');$('#cdP').style.strokeDashoffset='';
+  if(bridge)bridge.keepScreenOn(false);
+}
 async function prepare(){
-  stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+  const run=cdRun;
+  const got=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false});
+  if(run!==cdRun){got.getTracks().forEach(t=>t.stop());return}
+  stream=got;
   const v=$('#vid');v.srcObject=stream;await v.play();
   await getDetector();
 }
 async function startCounter(){
-  if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
+  if(starting||running)return;
+  starting=true;const run=++cdRun;
   try{audio=audio||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}
+  if(bridge)bridge.keepScreenOn(true);
   manual=false;
   const prep=prepare();prep.catch(()=>{});
-  await countdown(prep);
+  await countdown(prep,run);
+  if(run!==cdRun)return;
   try{await prep}catch(e){
-    manual=true;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
-    toast('Camera unavailable. Tap the figure to count.');
+    if(run!==cdRun)return;
+    manual=true;stopStream();
+    toast(e&&e.name==='NotAllowedError'?'Camera not allowed. Tap the figure to count.':'Camera unavailable. Tap the figure to count.');
   }
+  if(run!==cdRun)return;
+  starting=false;
   base=todayTotal();
   rc=new RepCounter();setNo=1;setCnt=0;total=0;setHist=[];elapsed=0;paused=false;running=true;startMs=Date.now();lastT=-1;
   charTgt=0;charCur=0;setChar(0);ringCur=segFor(base);livePaint(ringCur);
   $('#liveRing').classList.toggle('done',base>=goal);
   $('#counter').classList.add('on');$('#stage').classList.toggle('manual',manual);
   $('#camBtn').style.visibility=manual?'hidden':'visible';
+  $('#cam').classList.toggle('show',!manual&&pref('pushr_cam','1')==='1');
   $('#pauseUse').setAttribute('href','#i-pause');$('#pauseT').textContent='Pause';
   setNum();
   setStatus(false,manual?'Camera off. Tap the figure for each rep.':'Show your face to the camera');
   let last=performance.now();clearInterval(tick);
   tick=setInterval(()=>{const n=performance.now();if(!paused)elapsed+=n-last;last=n;$('#clock').textContent=fmtClock(elapsed)},30);
-  if('wakeLock' in navigator)navigator.wakeLock.request('screen').catch(()=>{});
   lastF=0;requestAnimationFrame(loop);
 }
-function addRep(){setCnt++;total++;setNum();beep();$('#liveRing').classList.toggle('done',base+total>=goal)}
+function addRep(){setCnt++;total++;setNum();saveDraft();beep();$('#liveRing').classList.toggle('done',base+total>=goal)}
 function loop(now){
   if(!running)return;
   const dt=Math.min(64,lastF?now-lastF:16);lastF=now;
@@ -625,15 +667,23 @@ function loop(now){
   const rt=segFor(base+total);ringCur+=(rt-ringCur)*(1-Math.exp(-dt/140));if(Math.abs(rt-ringCur)<.002)ringCur=rt;livePaint(ringCur);
   requestAnimationFrame(loop);
 }
+const DRAFT='pushr_draft';
+function currentWorkout(){return {s:startMs,e:Date.now(),c:total,sets:setHist.concat(setCnt>0?[setCnt]:[])}}
+function saveDraft(){setPref(DRAFT,total>0?JSON.stringify(currentWorkout()):'')}
+function recoverDraft(){
+  let x=null;try{x=JSON.parse(pref(DRAFT,'')||'null')}catch(e){}
+  setPref(DRAFT,'');
+  if(x&&x.c>0){const a=load();if(!a.some(y=>y.s===x.s)){a.push(x);save(a)}}
+}
 function closeCounter(saveIt){
   running=false;clearInterval(tick);clearTimeout(manualT);
-  if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  stopStream();if(bridge)bridge.keepScreenOn(false);
   const before=shownToday;let msg='';
   if(saveIt&&total>0){
-    const sets=setHist.concat(setCnt>0?[setCnt]:[]);
-    const a=load();a.push({s:startMs,e:Date.now(),c:total,sets});save(a);
+    const a=load();a.push(currentWorkout());save(a);
     msg='Saved '+total+' push-ups in '+fmtClock(elapsed).slice(0,5);
   }
+  setPref(DRAFT,'');
   $('#counter').classList.remove('on');$('#cam').classList.remove('show');
   $$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-today'));
   $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t==='today'));
@@ -641,80 +691,50 @@ function closeCounter(saveIt){
   renderToday({from:before});
   if(msg)toast(msg);
 }
-$('#start').onclick=startCounter;
+$('#start').onclick=()=>{if(pref('pushr_intro','')!=='1'){introStarts=true;$('#introDlg').showModal()}else startCounter()};
 $('#stop').onclick=()=>closeCounter(true);
-$('#pause').onclick=()=>{paused=!paused;$('#pauseUse').setAttribute('href',paused?'#i-play':'#i-pause');$('#pauseT').textContent=paused?'Resume':'Pause'};
-$('#moon').onclick=()=>{if(setCnt>0)setHist.push(setCnt);setNo++;setCnt=0;setNum()};
-$('#undo').onclick=()=>{if(setCnt>0){setCnt--;total--;setNum();$('#liveRing').classList.toggle('done',base+total>=goal)}};
-$('#camBtn').onclick=()=>$('#cam').classList.toggle('show');
+function setPaused(p){paused=p;$('#pauseUse').setAttribute('href',paused?'#i-play':'#i-pause');$('#pauseT').textContent=paused?'Resume':'Pause'}
+$('#pause').onclick=()=>setPaused(!paused);
+$('#moon').onclick=()=>{if(setCnt>0)setHist.push(setCnt);setNo++;setCnt=0;setNum();saveDraft()};
+$('#undo').onclick=()=>{if(setCnt>0){setCnt--;total--;setNum();saveDraft();$('#liveRing').classList.toggle('done',base+total>=goal)}};
+$('#camBtn').onclick=()=>setPref('pushr_cam',$('#cam').classList.toggle('show')?'1':'0');
 $('#stage').addEventListener('click',()=>{
   if(!manual||!running||paused)return;
   charTgt=1;clearTimeout(manualT);manualT=setTimeout(()=>{addRep();charTgt=0},320);
 });
-window.addEventListener('beforeunload',()=>{if(running&&total>0){const a=load();a.push({s:startMs,e:Date.now(),c:total,sets:setHist.concat(setCnt>0?[setCnt]:[])});save(a)}});
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden)return;
+  if(starting)cancelStart();
+  else if(running){setPaused(true);saveDraft()}
+});
 
-/* ---------- 12:00 PM summary (works while tab open) ---------- */
-setInterval(()=>{
-  const n=new Date();
-  if(n.getHours()===12&&n.getMinutes()===0&&pref('pushr_notif','')!==todayK()){
-    setPref('pushr_notif',todayK());
-    const t=todayTotal();
-    if('Notification' in window&&Notification.permission==='granted'){try{new Notification('Pushr',{body:'You did '+t+' push-ups today total.'})}catch(e){}}
-  }
-},20000);
+/* ---------- first run + settings ---------- */
+let introStarts=false;
+$('#introOk').onclick=()=>{setPref('pushr_intro','1');$('#introDlg').close();if(introStarts)startCounter()};
+$('#introCancel').onclick=()=>$('#introDlg').close();
+function syncReminder(){if(bridge)$('#remSel').value=String(bridge.getReminderHour())}
+window.onReminderChanged=()=>{syncReminder();if($('#remSel').value==='-1')toast('Allow notifications to get reminders')};
+$('#remRow').style.display=bridge?'':'none';
+$('#remSel').onchange=()=>bridge.setReminderHour(+$('#remSel').value);
+$('#setBtn').onclick=()=>{syncReminder();syncSound();$('#ver').textContent=bridge?'Pushr '+bridge.appVersion():'';$('#setDlg').showModal()};
+$('#setSound').onclick=toggleSound;
+$('#setDone').onclick=()=>$('#setDlg').close();
+$('#setHow').onclick=()=>{introStarts=false;$('#introDlg').showModal()};
+$('#setPrivacy').onclick=()=>$('#privDlg').showModal();
+$('#privDone').onclick=()=>$('#privDlg').close();
+$('#setWipe').onclick=()=>ask('Delete all history?','Every saved workout on this phone is removed. This cannot be undone.',()=>{save([]);$('#setDlg').close();show('today');toast('History deleted')});
 
-/* ---------- visitor + download counter ---------- */
-const NS='puushups-netlify';
-async function hit(name,inc){
-  try{
-    const r=await fetch('https://api.counterapi.dev/v1/'+NS+'/'+name+'/'+(inc?'up':''));
-    if(!r.ok)return null;
-    const j=await r.json();
-    return typeof j.count==='number'?j.count:null;
-  }catch(e){return null}
-}
-let joined=null,dls=null;
-function paintFoot(){
-  const p=[];
-  if(joined!==null)p.push(joined.toLocaleString()+' people have used Pushr');
-  if(dls)p.push(dls.toLocaleString()+' Android downloads');
-  $('#foot').textContent=p.join(' · ');
-}
-(async()=>{
-  const first=!pref('pushr_joined','');
-  const n=await hit('joined',first);
-  if(n!==null){
-    if(first)setPref('pushr_joined','1');
-    joined=n;
-    const d=await hit('downloads',false);
-    if(d!==null&&d>0)dls=d;
-    paintFoot();
-  }
-})();
-$$('a[data-apk]').forEach(a=>a.addEventListener('click',async()=>{
-  const d=await hit('downloads',true);
-  if(d!==null){dls=d;paintFoot()}
-}));
+/* Android back button: returns true when the page used it. */
+window.handleBack=()=>{
+  const open=$$('dialog[open]');
+  if(open.length){open[open.length-1].close();return true}
+  if(starting){cancelStart();return true}
+  if(running){closeCounter(true);return true}
+  if(!$('#v-today').classList.contains('on')){show('today');return true}
+  return false;
+};
 
-/* ---------- apk download: themed sheet, local file first, GitHub release as backup ---------- */
-const APK_LOCAL='Pushr.apk',APK_MIRROR='https://github.com/umercode555/Pushups-tracker/releases/latest/download/Pushr.apk';
-async function startApk(useMirror){
-  const dd=$('#dlDlg');dd.classList.remove('go','done');void dd.offsetWidth;
-  if(!dd.open)dd.showModal();
-  dd.classList.add('go');$('#dlTitle').textContent='Starting download';
-  let url=APK_LOCAL;
-  if(useMirror)url=APK_MIRROR;
-  else{try{const r=await fetch(APK_LOCAL,{method:'HEAD',cache:'no-store'});
-    const len=+r.headers.get('content-length')||0,ct=r.headers.get('content-type')||'';
-    if(!r.ok||ct.includes('text/html')||(len&&len<1e6))url=APK_MIRROR}catch(e){url=APK_MIRROR}}
-  const a=document.createElement('a');a.href=url;a.download='Pushr.apk';a.rel='noopener';document.body.appendChild(a);a.click();a.remove();
-  window.__apkUrl=url;
-  setTimeout(()=>{dd.classList.add('done');$('#dlTitle').textContent='Download started'},reduced?0:1600);
-}
-$$('a[data-apk]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();startApk(false)}));
-$('#dlAgain').onclick=e=>{e.preventDefault();startApk(true)};
-$('#dlDone').onclick=()=>$('#dlDlg').close();
-
+recoverDraft();
 renderToday({intro:true});
 </script>
 </body>

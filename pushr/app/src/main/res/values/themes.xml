@@ -1,7 +1,5 @@
 <resources>
-    <style name="Theme.Pushr" parent="android:Theme.Material.Light.NoActionBar">
-        <item name="android:statusBarColor">#0F100D</item>
-        <item name="android:navigationBarColor">#0F100D</item>
-        <item name="android:windowBackground">#0F100D</item>
+    <style name="Theme.Pushr" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg</item>
     </style>
 </resources>

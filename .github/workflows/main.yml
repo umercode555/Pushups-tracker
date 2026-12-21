@@ -1,8 +1,9 @@
-name: Build Pushr APK
+name: Build Pushr
 
 on:
   push:
     branches: [main, master]
+  pull_request:
   workflow_dispatch:
 
 permissions:
@@ -21,30 +22,41 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.9
-
-      - name: Find project folder
-        id: find
-        run: |
-          FILE=$(find . -name settings.gradle.kts -not -path './.git/*' | head -n 1)
-          echo "Found: $FILE"
-          echo "dir=$(dirname "$FILE")" >> "$GITHUB_OUTPUT"
+          gradle-version: 8.13
 
       - name: Build debug APK
-        working-directory: ${{ steps.find.outputs.dir }}
-        run: gradle assembleDebug --no-daemon --stacktrace
+        working-directory: pushr
+        run: |
+          gradle assembleDebug --no-daemon --stacktrace
+          cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Pushr.apk"
 
-      - name: Copy APK
-        working-directory: ${{ steps.find.outputs.dir }}
-        run: cp app/build/outputs/apk/debug/app-debug.apk "$GITHUB_WORKSPACE/Pushr.apk"
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: Pushr-APK
           path: Pushr.apk
 
+      # Signed only when the PUSHR_* repository secrets exist; see PLAY_STORE.md.
+      - name: Build Play bundle
+        working-directory: pushr
+        env:
+          KEYSTORE_BASE64: ${{ secrets.PUSHR_KEYSTORE_BASE64 }}
+          PUSHR_STORE_PASSWORD: ${{ secrets.PUSHR_STORE_PASSWORD }}
+          PUSHR_KEY_ALIAS: ${{ secrets.PUSHR_KEY_ALIAS }}
+          PUSHR_KEY_PASSWORD: ${{ secrets.PUSHR_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KEYSTORE_BASE64" ]; then
+            echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            export PUSHR_STORE_FILE="$RUNNER_TEMP/upload.jks"
+          fi
+          gradle bundleRelease --no-daemon --stacktrace
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Pushr-AAB
+          path: pushr/app/build/outputs/bundle/release/*.aab
+
       - name: Publish release
+        if: github.event_name == 'push'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: build-${{ github.run_number }}

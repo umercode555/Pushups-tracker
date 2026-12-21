@@ -17,11 +17,10 @@ import java.util.Calendar
 
 object Notify {
     private const val CH = "daily"
-    const val HOUR = 12 // daily summary time (12:00 PM)
 
-    private fun nextTime(): Long {
+    private fun nextTime(hour: Int): Long {
         val c = Calendar.getInstance().apply {
-            set(Calendar.HOUR_OF_DAY, HOUR)
+            set(Calendar.HOUR_OF_DAY, hour)
             set(Calendar.MINUTE, 0)
             set(Calendar.SECOND, 0)
             set(Calendar.MILLISECOND, 0)
@@ -30,37 +29,35 @@ object Notify {
         return c.timeInMillis
     }
 
+    /** Sets or cancels the alarm to match the saved setting. A reminder may be a few minutes late. */
     fun schedule(ctx: Context) {
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val pi = PendingIntent.getBroadcast(
             ctx, 1, Intent(ctx, AlarmReceiver::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val t = nextTime()
-        try {
-            if (Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {
-                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
-            } else {
-                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
-            }
-        } catch (e: SecurityException) {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, t, pi)
-        }
+        val hour = Store.reminderHour(ctx)
+        if (hour < 0) am.cancel(pi)
+        else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, nextTime(hour), pi)
     }
 
-    fun show(ctx: Context, text: String) {
-        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-        nm.createNotificationChannel(
-            NotificationChannel(CH, "Daily summary", NotificationManager.IMPORTANCE_DEFAULT)
-        )
+    fun show(ctx: Context) {
         if (Build.VERSION.SDK_INT >= 33 &&
             ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS)
             != PackageManager.PERMISSION_GRANTED
         ) return
+        val nm = ctx.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        nm.createNotificationChannel(
+            NotificationChannel(CH, "Daily reminder", NotificationManager.IMPORTANCE_DEFAULT)
+        )
         val open = PendingIntent.getActivity(
             ctx, 0, Intent(ctx, MainActivity::class.java),
             PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
         )
+        val total = Store.todayTotal(ctx)
+        val text =
+            if (total == 0) "No push-ups yet today. One set keeps you going."
+            else "You've done $total push-ups today."
         val n = NotificationCompat.Builder(ctx, CH)
             .setSmallIcon(R.drawable.ic_stat)
             .setContentTitle("Pushr")
@@ -74,10 +71,8 @@ object Notify {
 
 class AlarmReceiver : BroadcastReceiver() {
     override fun onReceive(ctx: Context, intent: Intent) {
-        if (intent.action != Intent.ACTION_BOOT_COMPLETED) {
-            val n = Store.todayTotal(ctx)
-            Notify.show(ctx, "You did $n push-ups today total.")
-        }
+        // Our own alarm carries no action; boot and app-update broadcasts only reschedule.
+        if (intent.action == null) Notify.show(ctx)
         Notify.schedule(ctx)
     }
 }
